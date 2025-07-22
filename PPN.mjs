@@ -3,18 +3,27 @@ import cors from 'cors'
 import axios from 'axios'
 import cron from 'node-cron'
 import nodemailer from 'nodemailer'
-// import pkg from 'pg'
+import pkg from 'pg'
 
 const web = express();
+
+const {Pool}=pkg;
+const pool=new Pool({
+    user:"postgres",
+    host:"localhost",
+    database:"ProductPriceNotifier",
+    password:"Bala@2007",
+    port:5432,
+})
 
 web.use(express.json()); // To handle JSON data from React
 web.use(cors()); // Allow requests from React frontend
 
-cron.schedule('0 12 * * *',async()=>{   // for actual process (check between 12 hours) but for testing i want to change it to 10 mins or less format
+cron.schedule('*/10 * * * *',async()=>{   // for actual process (check between 12 hours) but for testing i want to change it to 10 mins or less format
     console.log("checking price details");
     const apikey = '3b591a173d1187cc3203253ee293cf5fceb1b666';
     const date=new Date();
-    const info_for_datex=`${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
+    // const info_for_datex=`${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
     const checking_time=await pool.query(`SELECT user_id,product_url,old_price FROM notificationTable`);
     for(const i of checking_time.rows){
         const url=i.product_url;
@@ -35,7 +44,7 @@ cron.schedule('0 12 * * *',async()=>{   // for actual process (check between 12 
             const userMailidFromDatabase=pool.query("SELECT mail_id FROM userTable WHERE user_id=$1",[i.user_id]);
             const senderEmail=userMailidFromDatabase.rows[0].mail_id; // wna to fill this part using sender mailID form database 
             if(newPrice<parseInt(i.old_price)){
-                pool.query(`UPDATE notificationTable SET old_price=$1,datex=$2 WHERE user_id=$3`,[newPrice,info_for_datex,i.user_id]);
+                pool.query(`UPDATE notificationTable SET old_price=$1,datex=$2 WHERE user_id=$3`,[newPrice,date,i.user_id]);
                 const transporter=nodemailer.createTransport({
                     service:'gmail',
                     auth:{
