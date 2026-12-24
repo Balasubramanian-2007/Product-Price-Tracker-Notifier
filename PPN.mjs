@@ -22,7 +22,7 @@ const pool=new Pool({
 web.use(express.json()); // To handle JSON data from React  
 web.use(cors()); // Allow requests from React frontend
 
-cron.schedule('*/10 * * * *',async()=>{   // for actual process (check between 12 hours) but for testing i want to change it to 10 mins or less format
+cron.schedule('0 */12 * * *',async()=>{   // for actual process (check between 12 hours) but for testing i want to change it to 10 mins or less format
     console.log("checking price details");
     const apikey = process.env.Zenrows_API_KEY;
     const date=new Date();
