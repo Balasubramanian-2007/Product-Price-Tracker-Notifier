@@ -34,7 +34,7 @@ const pool = new Pool({
  // To handle JSON data from React  
  // Allow requests from React frontend
 
-cron.schedule('*/10 * * * *',async()=>{   // for actual process (check between 12 hours) but for testing i want to change it to 10 mins or less format
+cron.schedule('0 0 * * *',async()=>{   // Due to Zenrows API limit , i set 24 hours once
     console.log("checking price details");
     const apikey=process.env.Zenrows_API_KEY;
     const date=new Date();
